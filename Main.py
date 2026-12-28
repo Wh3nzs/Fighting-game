@@ -6,6 +6,7 @@ WIDTH, HEIGHT = 960, 540
 screen = pygame.display.set_mode((WIDTH, HEIGHT), flags=pygame.SCALED, vsync=1)
 pygame.display.set_caption("Pygame Window")
 clock = pygame.time.Clock()
+
 class Player:
     def __init__(self,x,y):
         #player stats
@@ -110,6 +111,7 @@ class Player:
                 
             if self.hit.colliderect(dummy.rect):
                 print("Hit detected")
+                dummy.takeDamage(10)
 
                 hitCenter = pygame.math.Vector2(self.hit.center)
                 dummyCenter = pygame.math.Vector2(dummy.rect.center)
@@ -120,8 +122,15 @@ class Player:
                     direction /= distance
                     dummy.velocity[0] += direction.x * 10
     def healthBar(self):
-        pygame.draw.rect(screen, (0, 0, 0), (10, 10, 200, 20))
-        pygame.draw.rect(screen, (255, 255, 255), (10, 10, self.health * 3, 10))
+        bar_width = 200
+        bar_height = 10
+        current_width = (self.health / 100) * bar_width
+
+        # Background (dark gray/red) and foreground (white/green) on the left
+        pygame.draw.rect(screen, (60, 60, 60), (10, 10, bar_width, bar_height))
+        pygame.draw.rect(screen, (255, 255, 255), (10, 10, current_width, bar_height))
+
+
     def takeDamage(self, damage):
         self.health -= damage
         if self.health < 0:
@@ -138,6 +147,7 @@ class Player:
 
 class testDummy:
     def __init__(self,x,y):
+        self.health = 100
         self.velocity = [0, 0]
         self.on_ground = False
         self.x = x
@@ -190,7 +200,22 @@ class testDummy:
                 self.rect.left = player.rect.right
             self.x = self.rect.x
             self.velocity[0] = 0
+    def takeDamage(self, damage):
+        self.health -= damage
+        if self.health < 0:
+            self.health = 0
+    def healthBar(self):
+        bar_width = 200
+        bar_height = 10
+        current_width = (self.health / 100) * bar_width
+        x_pos = WIDTH - bar_width - 10
+
+        # Background on the right
+        pygame.draw.rect(screen, (60, 60, 60), (x_pos, 10, bar_width, bar_height))
+        # Foreground shrinks from left to right by shifting its x-position
+        pygame.draw.rect(screen, (255, 255, 255), (x_pos + (bar_width - current_width), 10, current_width, bar_height))
     def draw(self):
+        self.healthBar()
         pygame.draw.rect(screen, (0, 255, 0),self.rect)
 
 dummy = testDummy(450,350)
