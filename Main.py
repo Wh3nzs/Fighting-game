@@ -2,7 +2,7 @@ import pygame
 
 pygame.init()
 
-WIDTH, HEIGHT = 800, 600
+WIDTH, HEIGHT = 960, 540
 screen = pygame.display.set_mode((WIDTH, HEIGHT), flags=pygame.SCALED, vsync=1)
 pygame.display.set_caption("Pygame Window")
 clock = pygame.time.Clock()
@@ -11,6 +11,7 @@ class Player:
         #player stats
         self.speed = 50
         self.jump_power = 5
+        self.health = 100
 
         #phycis stuff
         self.velocity = [0, 0]
@@ -118,8 +119,17 @@ class Player:
                 if distance > 0:
                     direction /= distance
                     dummy.velocity[0] += direction.x * 10
-            
+    def healthBar(self):
+        pygame.draw.rect(screen, (0, 0, 0), (10, 10, 200, 20))
+        pygame.draw.rect(screen, (255, 255, 255), (10, 10, self.health * 3, 10))
+    def takeDamage(self, damage):
+        self.health -= damage
+        if self.health < 0:
+            self.health = 0
+
     def draw(self):
+        # draw health bar
+        self.healthBar()
         pygame.draw.rect(screen, (255, 0, 0),self.rect)
         if hasattr(self, "hit"):
             pygame.draw.rect(screen, (255, 255, 0), self.hit)
@@ -203,6 +213,9 @@ while running:
         dummy.velocity[0] += 5
     elif keys[pygame.K_i]:
         dummy.velocity[1] -= 5
+
+    if keys[pygame.K_p]:
+        player.takeDamage(10)
     player.update(dt)
     player.collision()
     player.attacks()
@@ -214,10 +227,3 @@ while running:
     pygame.display.flip()
 
 pygame.quit()
-
-
-
-
-
-
-
