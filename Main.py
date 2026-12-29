@@ -1,5 +1,4 @@
-import pygame
-
+import pygame, attackDic as ad, numpy as np
 pygame.init()
 
 WIDTH, HEIGHT = 960, 540
@@ -26,12 +25,11 @@ class Player:
 
         #attack stuf
         self.attacking = False
-        self.attackDuration = 100 # Duration of the attack in milliseconds
+        self.currentAttack = None
         self.attackEndTime = 0
+        self.endLagTime = 0
         self.hasHit = False
         self.hit = pygame.Rect(0, 0, 0, 0)
-        self.endLagDuration = 75
-        self.endLag = 0
 
         # recgt
         self.rect = pygame.Rect(self.x, self.y, 50, 100)
@@ -113,42 +111,45 @@ class Player:
         if player.rect.colliderect(dummy.rect):
             pass
     def startAttack(self):
-        if not self.attacking and self.endLag == 0:
-            self.attacking = True
-            self.hasHit = False
-            self.attackEndTime = pygame.time.get_ticks() + self.attackDuration
+        now = pygame.time.get_ticks()
+        if self.attacking or now < self.endLagTime:
+            return
+        attack = ad.ATTACKS["jab"]
+        self.currentAttack = attack
+        self.attacking = True
+        self.hasHit = False
+
+        self.attackEndTime = now + self.currentAttack["duration"]
+        self.endLagTime = now + self.currentAttack["endLag"]
+
     def updateAttack(self):
-        if self.endLag > 0:
-            self.endLag -= 1
-            return
-        if self.endLag < 0:
-            self.endLag = 0
-        currentTime = pygame.time.get_ticks()
-        if self.attacking and currentTime >= self.attackEndTime:
-            self.attacking = False
-            self.hasHit = False
-            self.endLag = self.endLagDuration
-            return
-        if not self.attacking:
-            return
+        now = pygame.time.get_ticks()
+
         if self.attacking:
+            if now >= self.attackEndTime:
+                self.attacking = False
+                self.hit.size = (0, 0)
+                return
+            atk = self.currentAttack
+
             if self.facing == 1:
-                self.hit = pygame.Rect(self.rect.right, self.rect.top, 50, 50)
+               hitX = self.rect.right + atk["offsetX"]
             else:
-                self.hit = pygame.Rect(self.rect.left - 50, self.rect.top, 50, 50)
+               hitX = self.rect.left - atk["width"] - atk["offsetX"]
 
-        if not self.hasHit and self.hit.colliderect(dummy.rect):
-            self.hasHit = True
-            dummy.takeDamage(10)
-            hitCenter = pygame.math.Vector2(self.hit.center)
-            dummyCenter = pygame.math.Vector2(dummy.rect.center)
-            direction = dummyCenter - hitCenter
-            distance = direction.length()
+            hitY = self.rect.top + atk["offsetY"]
+            self.hit = pygame.Rect(hitX, hitY, atk["width"], atk["height"])
 
-            if distance > 0:
-                direction /= distance
-                dummy.velocity[0] += direction.x * 10
-                dummy.velocity[1] += direction.y * 10
+            if self.hit.colliderect(dummy.rect):
+                if not self.hasHit:
+                    self.hasHit = True
+                    dummy.takeDamage(self.currentAttack["damage"])
+
+                    playerPos = self.rect.center
+                    dummyPos = dummy.rect.center
+                    direction = dummyPos[0] - playerPos[0]
+                    dummy.velocity[0] += self.currentAttack["knockback"] * np.sign(direction)
+
     def healthBar(self):
         bar_width = 200
         bar_height = 10
@@ -170,7 +171,7 @@ class Player:
         pygame.draw.rect(screen, (255, 0, 0),self.rect)
         if self.attacking:
             if hasattr(self, "hit"):
-                pygame.draw.rect(screen, (255, 255, 0), self.hit)
+                pygame.draw.rect(screen, (255, 255, 0), self.hit,2)
 
 
 
