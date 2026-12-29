@@ -21,6 +21,17 @@ class Player:
         self.y = y
         self.gravity = 9.8
         self.friction = 9.8
+        self.facing = 1  # 1 for right, -1 for left
+
+
+        #attack stuf
+        self.attacking = False
+        self.attackDuration = 100 # Duration of the attack in milliseconds
+        self.attackEndTime = 0
+        self.hasHit = False
+        self.hit = pygame.Rect(0, 0, 0, 0)
+        self.endLagDuration = 75
+        self.endLag = 0
 
         # recgt
         self.rect = pygame.Rect(self.x, self.y, 50, 100)
@@ -33,7 +44,10 @@ class Player:
             self.on_ground = False
         if key[pygame.K_a]:
             self.velocity[0] -= self.speed * dt
+            self.facing = -1
         if key[pygame.K_d]:
+            self.velocity[0] += self.speed * dt
+            self.facing = 1
             self.velocity[0] += self.speed * dt
 
         if key[pygame.K_g]:
@@ -43,7 +57,6 @@ class Player:
         #     idk
         # if key[pygame.K_s]:
         #     crouch
-
 
         self.x += self.velocity[0]
         self.rect.x = int(self.x)
@@ -99,28 +112,43 @@ class Player:
     def collision(self):
         if player.rect.colliderect(dummy.rect):
             pass
-
-    def attacks(self):
-        duration = 100  # Duration of the attack in milliseconds
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_f]:
-            starttime = pygame.time.get_ticks()
-            endtime = pygame.time.get_ticks() + duration
-            while pygame.time.get_ticks() < endtime:
+    def startAttack(self):
+        if not self.attacking and self.endLag == 0:
+            self.attacking = True
+            self.hasHit = False
+            self.attackEndTime = pygame.time.get_ticks() + self.attackDuration
+    def updateAttack(self):
+        if self.endLag > 0:
+            self.endLag -= 1
+            return
+        if self.endLag < 0:
+            self.endLag = 0
+        currentTime = pygame.time.get_ticks()
+        if self.attacking and currentTime >= self.attackEndTime:
+            self.attacking = False
+            self.hasHit = False
+            self.endLag = self.endLagDuration
+            return
+        if not self.attacking:
+            return
+        if self.attacking:
+            if self.facing == 1:
                 self.hit = pygame.Rect(self.rect.right, self.rect.top, 50, 50)
-                
-            if self.hit.colliderect(dummy.rect):
-                print("Hit detected")
-                dummy.takeDamage(10)
+            else:
+                self.hit = pygame.Rect(self.rect.left - 50, self.rect.top, 50, 50)
 
-                hitCenter = pygame.math.Vector2(self.hit.center)
-                dummyCenter = pygame.math.Vector2(dummy.rect.center)
-                direction = dummyCenter - hitCenter
-                distance = direction.length()
+        if not self.hasHit and self.hit.colliderect(dummy.rect):
+            self.hasHit = True
+            dummy.takeDamage(10)
+            hitCenter = pygame.math.Vector2(self.hit.center)
+            dummyCenter = pygame.math.Vector2(dummy.rect.center)
+            direction = dummyCenter - hitCenter
+            distance = direction.length()
 
-                if distance > 0:
-                    direction /= distance
-                    dummy.velocity[0] += direction.x * 10
+            if distance > 0:
+                direction /= distance
+                dummy.velocity[0] += direction.x * 10
+                dummy.velocity[1] += direction.y * 10
     def healthBar(self):
         bar_width = 200
         bar_height = 10
@@ -140,8 +168,9 @@ class Player:
         # draw health bar
         self.healthBar()
         pygame.draw.rect(screen, (255, 0, 0),self.rect)
-        if hasattr(self, "hit"):
-            pygame.draw.rect(screen, (255, 255, 0), self.hit)
+        if self.attacking:
+            if hasattr(self, "hit"):
+                pygame.draw.rect(screen, (255, 255, 0), self.hit)
 
 
 
@@ -239,11 +268,15 @@ while running:
     elif keys[pygame.K_i]:
         dummy.velocity[1] -= 5
 
+    if keys[pygame.K_f]:
+        player.startAttack()
+
     if keys[pygame.K_p]:
         player.takeDamage(10)
+
     player.update(dt)
     player.collision()
-    player.attacks()
+    player.updateAttack()
     dummy.update(dt)
     screen.fill((0, 0, 0))
     player.draw()
