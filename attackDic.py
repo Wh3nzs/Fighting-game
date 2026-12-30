@@ -10,6 +10,8 @@ ATTACKS = {
         "offsetX": 0,   # Distance from player edge
         "offsetY": 10,  # Distance from player top
         "damage": 5,
+        "playerForceX": 2,
+        "playerForceY": 0,
         "knockbackX": 3,
         "knockbackY": 0,
     },
@@ -21,6 +23,8 @@ ATTACKS = {
         "offsetX": 0,
         "offsetY": 50,
         "damage": 8,
+        "playerForceX": 1,
+        "playerForceY": 0,
         "knockbackX": 6,
         "knockbackY": 4
     }

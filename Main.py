@@ -134,6 +134,10 @@ class Player:
         self.attackEndTime = now + self.currentAttack["duration"]
         self.endLagTime = now + self.currentAttack["endLag"]
 
+        direction = self.facing
+        self.velocity[0] += self.currentAttack["playerForceX"] * np.sign(direction)
+        self.velocity[1] += self.currentAttack["playerForceY"]
+
     def updateAttack(self):
         now = pygame.time.get_ticks()
 
@@ -159,6 +163,7 @@ class Player:
                     playerPos = self.rect.center
                     dummyPos = dummy.rect.center
                     direction = dummyPos[0] - playerPos[0]
+
                     dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction)
                     dummy.velocity[1] -= self.currentAttack["knockbackY"] 
 
