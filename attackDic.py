@@ -14,6 +14,7 @@ ATTACKS = {
         "playerForceY": 0,
         "knockbackX": 3,
         "knockbackY": 0,
+        "stun": 100
     },
     "kick": {
         "duration": 100,
@@ -26,6 +27,7 @@ ATTACKS = {
         "playerForceX": 1,
         "playerForceY": 0,
         "knockbackX": 6,
-        "knockbackY": 4
+        "knockbackY": 4,
+        "stun": 150
     }
 }

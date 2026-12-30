@@ -12,6 +12,7 @@ class Player:
         self.speed = 50
         self.jump_power = 5
         self.health = 100
+        self.stunTime = 0
 
         #phycis stuff
         self.velocity = [0, 0]
@@ -35,6 +36,7 @@ class Player:
         # recgt
         self.rect = pygame.Rect(self.x, self.y, 50, 100)
     def update(self,dt):
+        isStunned = pygame.time.get_ticks() < self.stunTime
         key = pygame.key.get_pressed()
         if self.facing == 1:
             self.holdingForward = key[pygame.K_d]
@@ -109,7 +111,7 @@ class Player:
             # The plaeyr moves too fucking fast in the air so this shoudl make them move slower
             self.velocity[0] -= self.velocity[0] * self.airDrag * dt
 
-        if self.attacking:
+        if self.attacking or isStunned:
             return
         if key[pygame.K_SPACE] and self.onGround:
             self.velocity[1] = -self.jump_power
@@ -137,7 +139,7 @@ class Player:
         elif keys[pygame.K_k] and self.onGround:
             attack = ad.ATTACKS["kick"]
         else:
-            return None
+            return
 
         self.currentAttack = attack
         self.attacking = True
@@ -178,6 +180,7 @@ class Player:
 
                     dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction)
                     dummy.velocity[1] -= self.currentAttack["knockbackY"] 
+                    dummy.stun(self.currentAttack["stun"])
 
     def healthBar(self):
         bar_width = 200
@@ -187,7 +190,15 @@ class Player:
         # Background (dark gray/red) and foreground (white/green) on the left
         pygame.draw.rect(screen, (60, 60, 60), (10, 10, bar_width, bar_height))
         pygame.draw.rect(screen, (255, 255, 255), (10, 10, current_width, bar_height))
-
+    def stun(self, duration):
+            now = pygame.time.get_ticks()
+            self.stunTime = now + duration
+    def updateStun(self):
+        if pygame.time.get_ticks() < self.stunTime:
+            self.color = (255, 0, 0)
+        else:
+            self.color = (0, 255, 0)
+            self.stunTime = 0
 
     def takeDamage(self, damage):
         self.health -= damage
@@ -201,12 +212,16 @@ class Player:
         if self.attacking:
             if hasattr(self, "hit"):
                 pygame.draw.rect(screen, (255, 255, 0), self.hit,2)
+        self.updateStun()
 
 
 
 class testDummy:
     def __init__(self,x,y):
         self.health = 100
+        self.color = (0, 255, 0)
+        self.stunTime = 0
+
         self.velocity = [0, 0]
         self.on_ground = False
         self.x = x
@@ -259,6 +274,18 @@ class testDummy:
                 self.rect.left = player.rect.right
             self.x = self.rect.x
             self.velocity[0] = 0
+        self.updateStun()
+
+
+    def stun(self, duration):
+        now = pygame.time.get_ticks()
+        self.stunTime = now + duration
+    def updateStun(self):
+        if pygame.time.get_ticks() < self.stunTime:
+            self.color = (255, 0, 0)
+        else:
+            self.color = (0, 255, 0)
+            self.stunTime = 0
     def takeDamage(self, damage):
         self.health -= damage
         if self.health < 0:
@@ -275,7 +302,7 @@ class testDummy:
         pygame.draw.rect(screen, (255, 255, 255), (x_pos + (bar_width - current_width), 10, current_width, bar_height))
     def draw(self):
         self.healthBar()
-        pygame.draw.rect(screen, (0, 255, 0),self.rect)
+        pygame.draw.rect(screen, self.color, self.rect)
 
 dummy = testDummy(450,350)
 player = Player(350, 500)
@@ -297,6 +324,11 @@ while running:
         dummy.velocity[0] += 5
     elif keys[pygame.K_c]:
         dummy.velocity[1] -= 5
+
+    if keys[pygame.K_1]:
+        dummy.stun(100)
+    if keys[pygame.K_2]:
+        player.stun(100)
 
 
     if keys[pygame.K_p]:
