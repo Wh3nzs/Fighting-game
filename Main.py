@@ -20,6 +20,7 @@ class Player:
         self.y = y
         self.gravity = 9.8
         self.friction = 9.8
+        self.airDrag = 14
         self.facing = 1  # 1 for right, -1 for left
 
 
@@ -37,16 +38,7 @@ class Player:
 
         #movement code
         key = pygame.key.get_pressed()
-        if key[pygame.K_SPACE] and self.on_ground:
-            self.velocity[1] = -self.jump_power
-            self.on_ground = False
-        if key[pygame.K_a]:
-            self.velocity[0] -= self.speed * dt
-            self.facing = -1
-        if key[pygame.K_d]:
-            self.velocity[0] += self.speed * dt
-            self.facing = 1
-            self.velocity[0] += self.speed * dt
+
 
         if key[pygame.K_g]:
             print(self.velocity)
@@ -92,20 +84,32 @@ class Player:
             self.velocity[1] = 0
             self.on_ground = True
         else:
-            self.on_ground = False
-
+            self.on_ground = False 
+    
         if self.x + 50 >= WIDTH:
             self.x = WIDTH - 50
         elif self.x <= 0:
             self.x = 0
 
         if self.on_ground:
-            self.velocity[0] -= self.velocity[0] * self.friction * dt
+            self.velocity[0] -= self.velocity[0] * self.friction * dt # something about this is definity wrong FIX LATER
         else:
             self.velocity[1] += self.gravity * dt
             # The plaeyr moves too fucking fast in the air so this shoudl make them move slower
-            self.velocity[0] -= self.velocity[0] * self.friction * dt
+            self.velocity[0] -= self.velocity[0] * self.airDrag * dt
 
+        if self.attacking:
+            return
+        if key[pygame.K_SPACE] and self.on_ground:
+            self.velocity[1] = -self.jump_power
+            self.on_ground = False
+        if key[pygame.K_a]:
+            self.velocity[0] -= self.speed * dt
+            self.facing = -1
+        if key[pygame.K_d]:
+            self.velocity[0] += self.speed * dt
+            self.facing = 1
+        self.startAttack()
         self.rect.topleft = (round(self.x), round(self.y))
     def collision(self):
         if player.rect.colliderect(dummy.rect):
@@ -114,7 +118,15 @@ class Player:
         now = pygame.time.get_ticks()
         if self.attacking or now < self.endLagTime:
             return
-        attack = ad.ATTACKS["jab"]
+
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_j]:
+            attack = ad.ATTACKS["jab"]
+        elif keys[pygame.K_k]:
+            attack = ad.ATTACKS["kick"]
+        else:
+            return None
+
         self.currentAttack = attack
         self.attacking = True
         self.hasHit = False
@@ -144,11 +156,11 @@ class Player:
                 if not self.hasHit:
                     self.hasHit = True
                     dummy.takeDamage(self.currentAttack["damage"])
-
                     playerPos = self.rect.center
                     dummyPos = dummy.rect.center
                     direction = dummyPos[0] - playerPos[0]
-                    dummy.velocity[0] += self.currentAttack["knockback"] * np.sign(direction)
+                    dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction)
+                    dummy.velocity[1] -= self.currentAttack["knockbackY"] 
 
     def healthBar(self):
         bar_width = 200
@@ -262,18 +274,25 @@ while running:
     keys = pygame.key.get_pressed()
 
     
-    if keys[pygame.K_j]:
+    if keys[pygame.K_z]:
         dummy.velocity[0] -= 5
-    elif keys[pygame.K_l]:
+    elif keys[pygame.K_x]:
         dummy.velocity[0] += 5
-    elif keys[pygame.K_i]:
+    elif keys[pygame.K_c]:
         dummy.velocity[1] -= 5
 
-    if keys[pygame.K_f]:
-        player.startAttack()
 
     if keys[pygame.K_p]:
-        player.takeDamage(10)
+        dummy.takeDamage(-10)
+        dummy.x = 450
+        dummy.y = 350
+        dummy.velocity[0] = 0
+        dummy.velocity[1] = 0
+
+        player.x = 350
+        player.y = 500
+        player.velocity[0] = 0
+        player.velocity[1] = 0
 
     player.update(dt)
     player.collision()

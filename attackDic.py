@@ -4,12 +4,24 @@
 ATTACKS = {
     "jab": {
         "duration": 75,
-        "endLag": 500,
+        "endLag": 250,
         "width": 50,
         "height": 40,
         "offsetX": 0,   # Distance from player edge
         "offsetY": 10,  # Distance from player top
-        "damage": 10,
-        "knockback": 8
+        "damage": 5,
+        "knockbackX": 3,
+        "knockbackY": 0,
     },
+    "kick": {
+        "duration": 100,
+        "endLag": 400,
+        "width": 60,
+        "height": 50,
+        "offsetX": 0,
+        "offsetY": 50,
+        "damage": 8,
+        "knockbackX": 6,
+        "knockbackY": 4
+    }
 }
