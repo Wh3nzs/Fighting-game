@@ -16,6 +16,20 @@ ATTACKS = {
         "knockbackY": 0,
         "stun": 100
     },
+    "uppercut": {
+        "duration": 100,
+        "endLag": 400,
+        "width": 50,
+        "height": 60,
+        "offsetX": 0,
+        "offsetY": 20,
+        "damage": 10,
+        "playerForceX": 0,
+        "playerForceY": 2,
+        "knockbackX": 4,
+        "knockbackY": 6,
+        "stun": 200
+    },
     "kick": {
         "duration": 100,
         "endLag": 400,

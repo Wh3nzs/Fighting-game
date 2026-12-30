@@ -134,7 +134,9 @@ class Player:
             return
 
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_j] and self.onGround:
+        if keys[pygame.K_j] and self.onGround and self.holdingUp:
+            attack = ad.ATTACKS["uppercut"]
+        elif keys[pygame.K_j]:
             attack = ad.ATTACKS["jab"]
         elif keys[pygame.K_k] and self.onGround:
             attack = ad.ATTACKS["kick"]
