@@ -15,7 +15,7 @@ class Player:
 
         #phycis stuff
         self.velocity = [0, 0]
-        self.on_ground = False
+        self.onGround = False
         self.x = x
         self.y = y
         self.gravity = 9.8
@@ -35,6 +35,17 @@ class Player:
         # recgt
         self.rect = pygame.Rect(self.x, self.y, 50, 100)
     def update(self,dt):
+        key = pygame.key.get_pressed()
+        if self.facing == 1:
+            self.holdingForward = key[pygame.K_d]
+            self.holdingBackward = key[pygame.K_a]
+        else:
+            self.holdingForward = key[pygame.K_a]
+            self.holdingBackward = key[pygame.K_d]
+        self.holdingUp = key[pygame.K_w]
+        self.holdingDown = key[pygame.K_s]
+
+
 
         #movement code
         key = pygame.key.get_pressed()
@@ -63,7 +74,7 @@ class Player:
         if self.rect.colliderect(dummy.rect):
             if self.velocity[1] > 0:      # Player falling -> land on top of dummy
                 self.rect.bottom = dummy.rect.top
-                self.on_ground = True
+                self.onGround = True
             elif self.velocity[1] < 0:    # Player jumping -> hit bottom of dummy
                 self.rect.top = dummy.rect.bottom
             self.y = self.rect.y
@@ -82,16 +93,16 @@ class Player:
         if self.y + 100 >= HEIGHT:
             self.y = HEIGHT - 100
             self.velocity[1] = 0
-            self.on_ground = True
+            self.onGround = True
         else:
-            self.on_ground = False 
+            self.onGround = False 
     
         if self.x + 50 >= WIDTH:
             self.x = WIDTH - 50
         elif self.x <= 0:
             self.x = 0
 
-        if self.on_ground:
+        if self.onGround:
             self.velocity[0] -= self.velocity[0] * self.friction * dt # something about this is definity wrong FIX LATER
         else:
             self.velocity[1] += self.gravity * dt
@@ -100,9 +111,9 @@ class Player:
 
         if self.attacking:
             return
-        if key[pygame.K_SPACE] and self.on_ground:
+        if key[pygame.K_SPACE] and self.onGround:
             self.velocity[1] = -self.jump_power
-            self.on_ground = False
+            self.onGround = False
         if key[pygame.K_a]:
             self.velocity[0] -= self.speed * dt
             self.facing = -1
@@ -112,6 +123,7 @@ class Player:
         self.startAttack()
         self.rect.topleft = (round(self.x), round(self.y))
     def collision(self):
+
         if player.rect.colliderect(dummy.rect):
             pass
     def startAttack(self):
@@ -120,9 +132,9 @@ class Player:
             return
 
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_j]:
+        if keys[pygame.K_j] and self.onGround:
             attack = ad.ATTACKS["jab"]
-        elif keys[pygame.K_k]:
+        elif keys[pygame.K_k] and self.onGround:
             attack = ad.ATTACKS["kick"]
         else:
             return None
