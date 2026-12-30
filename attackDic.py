@@ -29,5 +29,19 @@ ATTACKS = {
         "knockbackX": 6,
         "knockbackY": 4,
         "stun": 150
+    },
+    "airKick": {
+        "duration": 100,
+        "endLag": 400,
+        "width": 60,
+        "height": 70,
+        "offsetX": 0,
+        "offsetY": 75,
+        "damage": 8,
+        "playerForceX": 1,
+        "playerForceY": 0,
+        "knockbackX": 6,
+        "knockbackY": -2,
+        "stun": 150
     }
 }

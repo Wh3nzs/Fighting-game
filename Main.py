@@ -138,6 +138,8 @@ class Player:
             attack = ad.ATTACKS["jab"]
         elif keys[pygame.K_k] and self.onGround:
             attack = ad.ATTACKS["kick"]
+        elif keys[pygame.K_k] and not self.onGround:
+            attack = ad.ATTACKS["airKick"]
         else:
             return
 
@@ -295,14 +297,19 @@ class testDummy:
         bar_height = 10
         current_width = (self.health / 100) * bar_width
         x_pos = WIDTH - bar_width - 10
+    
 
         # Background on the right
         pygame.draw.rect(screen, (60, 60, 60), (x_pos, 10, bar_width, bar_height))
         # Foreground shrinks from left to right by shifting its x-position
         pygame.draw.rect(screen, (255, 255, 255), (x_pos + (bar_width - current_width), 10, current_width, bar_height))
+
+    def physicsLine(self):
+        pygame.draw.line(screen, (255, 160, 0), (self.rect.centerx, self.rect.centery), (self.rect.centerx + self.velocity[0] * 25, self.rect.centery + self.velocity[1] * 25), 2)
     def draw(self):
         self.healthBar()
         pygame.draw.rect(screen, self.color, self.rect)
+        self.physicsLine()
 
 dummy = testDummy(450,350)
 player = Player(350, 500)
