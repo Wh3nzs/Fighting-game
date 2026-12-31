@@ -24,18 +24,37 @@ class Player:
         self.airDrag = 14
         self.facing = 1  # 1 for right, -1 for left
 
-
         #attack stuf
         self.blocking = False
         self.attacking = False
         self.currentAttack = None
+        self.currentAttackName = "idle"
         self.attackEndTime = 0
         self.endLagTime = 0
         self.hasHit = False
         self.hit = pygame.Rect(0, 0, 0, 0)
 
+        # Load, scale, and flip all sprites into a dictionary
+        sprite_paths = {
+            "idle": "assets/testPlayer.png",
+            "jab": "assets/testPlayerJab.png",
+            "kick": "assets/testPlayerKick.png",
+            "airJab": "assets/testPlayerJab.png", #Too lazy to make a new pic
+            "airKick": "assets/testPlayerKick.png",
+            "downSlam": "assets/testPlayerDownSlam.png",
+            "uppercut": "assets/testPlayerUppercut.png"
+        }
+
+        self.sprites = {}
+        for name, path in sprite_paths.items():
+            rawImage = pygame.image.load(path).convert_alpha()
+            imgRight = pygame.transform.scale(rawImage, (50, 100))
+            imgLeft = pygame.transform.flip(imgRight, True, False)
+            self.sprites[name] = (imgRight, imgLeft)
+
         # recgt
         self.rect = pygame.Rect(self.x, self.y, 50, 100)
+
     def update(self,dt):
         isStunned = pygame.time.get_ticks() < self.stunTime
         key = pygame.key.get_pressed()
@@ -48,19 +67,8 @@ class Player:
         self.holdingUp = key[pygame.K_w]
         self.holdingDown = key[pygame.K_s]
 
-
-
-        #movement code
-        key = pygame.key.get_pressed()
-
-
         if key[pygame.K_g]:
             print(self.velocity)
-
-        # if key[pygame.K_w]:
-        #     idk
-        # if key[pygame.K_s]:
-        #     crouch
 
         self.x += self.velocity[0]
         self.rect.x = int(self.x)
@@ -106,10 +114,9 @@ class Player:
             self.x = 0
 
         if self.onGround:
-            self.velocity[0] -= self.velocity[0] * self.friction * dt # something about this is definity wrong FIX LATER
+            self.velocity[0] -= self.velocity[0] * self.friction * dt
         else:
             self.velocity[1] += self.gravity * dt
-            # The plaeyr moves too fucking fast in the air so this shoudl make them move slower
             self.velocity[0] -= self.velocity[0] * self.airDrag * dt
 
         if self.attacking or isStunned:
@@ -125,10 +132,12 @@ class Player:
             self.facing = 1
         self.startAttack()
         self.rect.topleft = (round(self.x), round(self.y))
-    def collision(self):
+        self.updateStun()
 
+    def collision(self):
         if player.rect.colliderect(dummy.rect):
             pass
+
     def startAttack(self):
         now = pygame.time.get_ticks()
         if self.attacking or now < self.endLagTime:
@@ -136,19 +145,22 @@ class Player:
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_j] and self.onGround and self.holdingUp:
-            attack = ad.ATTACKS["uppercut"]
+            attackName = "uppercut"
         elif keys[pygame.K_j] and not self.onGround:
-            attack = ad.ATTACKS["airJab"]
+            attackName = "airJab"
         elif keys[pygame.K_j]:
-            attack = ad.ATTACKS["jab"]
-        elif keys[pygame.K_k] and self.onGround:
-            attack = ad.ATTACKS["kick"]
+            attackName = "jab"
+        elif keys[pygame.K_k] and not self.onGround and self.holdingDown:
+            attackName = "downSlam"
         elif keys[pygame.K_k] and not self.onGround:
-            attack = ad.ATTACKS["airKick"]
+            attackName = "airKick"
+        elif keys[pygame.K_k] and self.onGround:
+            attackName = "kick"
         else:
             return
 
-        self.currentAttack = attack
+        self.currentAttackName = attackName
+        self.currentAttack = ad.ATTACKS[attackName]
         self.attacking = True
         self.hasHit = False
 
@@ -165,6 +177,7 @@ class Player:
         if self.attacking:
             if now >= self.attackEndTime:
                 self.attacking = False
+                self.currentAttackName = "idle"
                 self.hit.size = (0, 0)
                 return
             atk = self.currentAttack
@@ -204,9 +217,11 @@ class Player:
         # Background (dark gray/red) and foreground (white/green) on the left
         pygame.draw.rect(screen, (60, 60, 60), (10, 10, bar_width, bar_height))
         pygame.draw.rect(screen, (255, 255, 255), (10, 10, current_width, bar_height))
+
     def stun(self, duration):
-            now = pygame.time.get_ticks()
-            self.stunTime = now + duration
+        now = pygame.time.get_ticks()
+        self.stunTime = now + duration
+
     def updateStun(self):
         if pygame.time.get_ticks() < self.stunTime:
             self.color = (255, 0, 0)
@@ -222,13 +237,20 @@ class Player:
     def draw(self):
         # draw health bar
         self.healthBar()
-        pygame.draw.rect(screen, (255, 0, 0),self.rect)
+
+        # Use the active attack sprite if one exists, otherwise default to "idle"
+        state = self.currentAttackName if (self.attacking and self.currentAttackName in self.sprites) else "idle"
+        imgRight, imgLeft = self.sprites[state]
+
+        if self.facing == -1:
+            screen.blit(imgLeft, self.rect)
+        else:
+            screen.blit(imgRight, self.rect)
+
+        self.updateStun()
         if self.attacking:
             if hasattr(self, "hit"):
-                pygame.draw.rect(screen, (255, 255, 0), self.hit,2)
-        self.updateStun()
-
-
+                pygame.draw.rect(screen, (255, 255, 0), self.hit, 2)
 
 class testDummy:
     def __init__(self,x,y):
@@ -243,6 +265,7 @@ class testDummy:
         self.y = y
         self.gravity = 9.8
         self.friction = 9.8
+        self.airDrag = 14
         self.bounceCoe = 0.6
 
         self.rect = pygame.Rect(self.x,self.y,50,100)
@@ -285,7 +308,7 @@ class testDummy:
         else:
             self.velocity[1] += self.gravity * dt
             # The plaeyr moves too fucking fast in the air so this shoudl make them move slower
-            self.velocity[0] -= self.velocity[0] * self.friction * dt
+            self.velocity[0] -= self.velocity[0] * self.airDrag * dt
 
         self.rect.topleft = (round(self.x), round(self.y))
         if self.rect.colliderect(player.rect):

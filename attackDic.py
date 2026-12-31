@@ -18,7 +18,7 @@ ATTACKS = {
     },
     "airJab": {
         "duration": 75,
-        "endLag": 450,
+        "endLag": 300,
         "width": 50,
         "height": 40,
         "offsetX": 0,
@@ -28,22 +28,22 @@ ATTACKS = {
         "playerForceY": -1,
         "knockbackX": 3,
         "knockbackY": 1,
-        "stun": 90000
+        "stun": 130
     },
     "downSlam":{
         "duration": 100,
         "endLag": 400,
         "width": 50,
         "height": 60,
-        "offsetX": 0,
-        "offsetY": 20,
+        "offsetX": -45,
+        "offsetY": 60,
         "damage": 10,
         "playerForceX": 0,
         "playerForceY": 2,
         "knockbackX": 4,
-        "knockbackY": 6,
+        "knockbackY": -6,
         "stun": 350
-    }
+    },
     "uppercut": {
         "duration": 100,
         "endLag": 400,
