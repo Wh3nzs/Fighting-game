@@ -28,8 +28,22 @@ ATTACKS = {
         "playerForceY": -1,
         "knockbackX": 3,
         "knockbackY": 1,
-        "stun": 100
+        "stun": 90000
     },
+    "downSlam":{
+        "duration": 100,
+        "endLag": 400,
+        "width": 50,
+        "height": 60,
+        "offsetX": 0,
+        "offsetY": 20,
+        "damage": 10,
+        "playerForceX": 0,
+        "playerForceY": 2,
+        "knockbackX": 4,
+        "knockbackY": 6,
+        "stun": 350
+    }
     "uppercut": {
         "duration": 100,
         "endLag": 400,

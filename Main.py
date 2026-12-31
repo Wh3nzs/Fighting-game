@@ -235,6 +235,7 @@ class testDummy:
         self.health = 100
         self.color = (0, 255, 0)
         self.stunTime = 0
+        self.stuned = False
 
         self.velocity = [0, 0]
         self.on_ground = False
@@ -242,6 +243,7 @@ class testDummy:
         self.y = y
         self.gravity = 9.8
         self.friction = 9.8
+        self.bounceCoe = 0.6
 
         self.rect = pygame.Rect(self.x,self.y,50,100)
     def update(self,dt):
@@ -250,6 +252,8 @@ class testDummy:
         self.y += self.velocity[1]
 
 
+        if self.stuned and self.y + 100 >= HEIGHT:
+            self.velocity[1] = self.velocity[1] * -self.bounceCoe
 
         if self.velocity[0] >= 10:
             self.velocity[0] = 10
@@ -261,12 +265,15 @@ class testDummy:
         elif self.velocity[1] <= -10:
             self.velocity[1] = -10
 
-        if self.y + 100 >= HEIGHT:
+        if self.y + 100 >= HEIGHT and not self.stuned:
             self.y = HEIGHT - 100
             self.velocity[1] = 0
+
+        if self.y + 100 >= HEIGHT:
             self.on_ground = True
         else:
             self.on_ground = False
+        
 
         if self.x + 50 >= WIDTH:
             self.x = WIDTH - 50
@@ -301,20 +308,27 @@ class testDummy:
             self.blocking = False
         if self.blocking:
             self.color = (0, 0, 255)
-        else:
-            self.color = (0, 255, 0)
     def stun(self, duration):
         if self.blocking:
             duration *= 0.5
+        elif self.stuned and not self.on_ground:
+            self.stuned = True
         now = pygame.time.get_ticks()
         self.stunTime = now + duration
     def updateStun(self):
-        if pygame.time.get_ticks() < self.stunTime:
+
+        if self.stunTime > pygame.time.get_ticks():
             self.color = (255, 0, 0)
+            self.stuned = True
+            print("con 1")
+        elif self.stuned and not self.on_ground:
+            self.color = (255, 0, 0)
+            print("con 2")
         else:
             self.color = (0, 255, 0)
             self.stunTime = 0
-            self.blocking = False
+            self.stuned = False
+            print("con 3")
     def takeDamage(self, damage):
         self.health -= damage
         if self.health < 0:
@@ -371,6 +385,8 @@ while running:
         dummy.y = 350
         dummy.velocity[0] = 0
         dummy.velocity[1] = 0
+        dummy.stun(0)
+        player.stun(0)
 
         player.x = 350
         player.y = 500
