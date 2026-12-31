@@ -26,6 +26,7 @@ class Player:
 
 
         #attack stuf
+        self.blocking = False
         self.attacking = False
         self.currentAttack = None
         self.attackEndTime = 0
@@ -136,6 +137,8 @@ class Player:
         keys = pygame.key.get_pressed()
         if keys[pygame.K_j] and self.onGround and self.holdingUp:
             attack = ad.ATTACKS["uppercut"]
+        elif keys[pygame.K_j] and not self.onGround:
+            attack = ad.ATTACKS["airJab"]
         elif keys[pygame.K_j]:
             attack = ad.ATTACKS["jab"]
         elif keys[pygame.K_k] and self.onGround:
@@ -177,13 +180,20 @@ class Player:
             if self.hit.colliderect(dummy.rect):
                 if not self.hasHit:
                     self.hasHit = True
-                    dummy.takeDamage(self.currentAttack["damage"])
+                    if dummy.blocking:
+                        dummy.takeDamage(self.currentAttack["damage"] * 0.1)
+                    else:
+                        dummy.takeDamage(self.currentAttack["damage"])
                     playerPos = self.rect.center
                     dummyPos = dummy.rect.center
                     direction = dummyPos[0] - playerPos[0]
+                    if dummy.blocking:
+                        dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction) * 0.5
+                        dummy.velocity[1] += self.currentAttack["knockbackY"] * 0.5
+                    else:
+                        dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction)
+                        dummy.velocity[1] -= self.currentAttack["knockbackY"]
 
-                    dummy.velocity[0] += self.currentAttack["knockbackX"] * np.sign(direction)
-                    dummy.velocity[1] -= self.currentAttack["knockbackY"] 
                     dummy.stun(self.currentAttack["stun"])
 
     def healthBar(self):
@@ -279,9 +289,23 @@ class testDummy:
             self.x = self.rect.x
             self.velocity[0] = 0
         self.updateStun()
+        self.updateBlock()
 
-
+    def block(self):
+        self.color = (0, 0, 255)
+        self.blocking = True
+    def updateBlock(self):
+        if keys[pygame.K_b]:
+            self.block()
+        else:
+            self.blocking = False
+        if self.blocking:
+            self.color = (0, 0, 255)
+        else:
+            self.color = (0, 255, 0)
     def stun(self, duration):
+        if self.blocking:
+            duration *= 0.5
         now = pygame.time.get_ticks()
         self.stunTime = now + duration
     def updateStun(self):
@@ -290,6 +314,7 @@ class testDummy:
         else:
             self.color = (0, 255, 0)
             self.stunTime = 0
+            self.blocking = False
     def takeDamage(self, damage):
         self.health -= damage
         if self.health < 0:
